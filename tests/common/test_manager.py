@@ -55,6 +55,14 @@ class TestBaseManager:
         assert self.bm.eio_sid_from_sid('x', '/foo') is None
         assert self.bm.eio_sid_from_sid(sid, '/bar') is None
 
+    def test_connect_twice(self):
+        sid = self.bm.pre_connect('123', '/foo')
+        assert sid is not None
+        assert self.bm.pre_connect('123', '/foo') is None
+        assert self.bm.connect(sid, '/foo') is sid
+        assert self.bm.pre_connect('123', '/foo') is None
+        assert self.bm.connect('123', '/foo') is None
+
     def test_pre_disconnect(self):
         sid1 = self.bm.connect('123', '/foo')
         sid2 = self.bm.connect('456', '/foo')

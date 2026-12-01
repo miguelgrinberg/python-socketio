@@ -49,6 +49,14 @@ class TestAsyncManager:
         assert dict(self.bm.rooms['/foo'][sid]) == {sid: '123'}
         assert self.bm.sid_from_eio_sid('123', '/foo') == sid
 
+    async def test_connect_twice(self):
+        sid = await self.bm.pre_connect('123', '/foo')
+        assert sid is not None
+        assert await self.bm.pre_connect('123', '/foo') is None
+        assert await self.bm.connect(sid, '/foo') == sid
+        assert await self.bm.pre_connect('123', '/foo') is None
+        assert await self.bm.connect('123', '/foo') is None
+
     async def test_pre_disconnect(self):
         sid1 = await self.bm.connect('123', '/foo')
         sid2 = await self.bm.connect('456', '/foo')

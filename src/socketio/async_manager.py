@@ -80,7 +80,11 @@ class AsyncManager(BaseManager):
         Note: this method is a coroutine.
         """
         if not self.is_pre_connected(sid, namespace):
+            # the client has not been pre-connected, this is a complete
+            # connection attempt, and sid is actually eio_sid
             sid = await self.pre_connect(sid, namespace)
+            if sid is None:
+                return None
         return super().connect(sid, namespace)
 
     async def disconnect(self, sid, namespace, **kwargs):
