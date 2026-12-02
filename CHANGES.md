@@ -1,5 +1,10 @@
 # python-socketio change log
 
+**Release 5.19.0** - 2026-12-02
+
+- Handle disconnects while connect handler is running [#10009](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10009) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/9e95e4aa4b6f2f09b7b4bb0c5c1ee8713957a098))
+- Do not allow duplicate connections [#10010](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10010) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/7384b23923ca83e84c127d2f907b89ea8171d0fb))
+
 **Release 5.18.1** - 2026-11-03
 
 - Fix enter/leave room in connect handler, when a message queue is used (regression introduced in v5.18.0) [#10008](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10008) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/f12552a405a39f7f47e930830655f05d5e702cbb))
