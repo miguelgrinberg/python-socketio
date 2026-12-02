@@ -1,6 +1,7 @@
 import logging
-from unittest import mock
 from datetime import datetime, timezone, timedelta
+import threading
+from unittest import mock
 
 from engineio import json
 from engineio import packet as eio_packet
@@ -868,10 +869,39 @@ class TestServer:
         s = server.Server()
         s._handle_eio_connect('123', 'environ')
         s._handle_eio_message('123', '0/foo,')
-        s.disconnect('123', namespace='/foo')
+        s.disconnect('1', namespace='/foo')
         calls = s.eio.send.call_count
-        s.disconnect('123', namespace='/foo')
+        s.disconnect('1', namespace='/foo')
         assert calls == s.eio.send.call_count
+
+    def test_disconnect_pre_connected(self, eio):
+        s = server.Server()
+        start_disconnect = threading.Event()
+        end_disconnect = threading.Event()
+        disconnect_handler = mock.MagicMock()
+        s.on('disconnect', disconnect_handler)
+
+        @s.event
+        def connect(sid, environ, auth):
+            start_disconnect.set()
+            # the disconnect will happen here
+            end_disconnect.wait()
+            disconnect_handler.assert_not_called()  # make sure not called yet
+
+        def disconnect_task():
+            start_disconnect.wait()
+            s._handle_eio_disconnect('123', 'transport close')
+            end_disconnect.set()
+
+        task = threading.Thread(target=disconnect_task)
+        task.start()
+
+        s._handle_eio_connect('123', 'environ')
+        s._handle_eio_message('123', '0')
+        task.join()
+        assert not s.manager.is_connected('1', '/') \
+            and not s.manager.is_pre_connected('1', '/')
+        disconnect_handler.assert_called_once_with('1', 'transport close')
 
     def test_disconnect_server_with_partial_binary_packet(self, eio):
         s = server.Server()

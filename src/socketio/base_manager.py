@@ -131,6 +131,10 @@ class BaseManager:
         self.pending_disconnect[namespace].append(sid)
         return self.rooms[namespace][None].get(sid)
 
+    def is_pre_disconnected(self, sid, namespace):
+        return namespace in self.pending_disconnect \
+            and sid in self.pending_disconnect[namespace]
+
     def basic_disconnect(self, sid, namespace, **kwargs):
         if namespace not in self.rooms:
             return

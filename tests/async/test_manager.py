@@ -115,6 +115,16 @@ class TestAsyncManager:
         assert dict(self.bm.rooms['/foo'][None]) == {sid4: '456'}
         assert dict(self.bm.rooms['/foo'][sid4]) == {sid4: '456'}
 
+    async def test_disconnect_pre_connected(self):
+        sid = await self.bm.pre_connect('123', '/')
+        await self.bm.enter_room(sid, '/', 'bar')
+        assert self.bm.pending_connect['/'] == [sid]
+        assert not self.bm.is_connected(sid, '/')
+        assert self.bm.is_pre_connected(sid, '/')
+        await self.bm.disconnect(sid, '/')
+        assert '/' not in self.bm.rooms
+        assert '/' not in self.bm.pending_connect
+
     async def test_disconnect_all(self):
         sid1 = await self.bm.connect('123', '/foo')
         sid2 = await self.bm.connect('456', '/foo')

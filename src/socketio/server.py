@@ -573,22 +573,34 @@ class Server(base_server.BaseServer):
                     namespace=namespace))
             self.manager.disconnect(sid, namespace, ignore_queue=True)
         elif not self.always_connect:
-            self._send_packet(eio_sid, self.packet_class(
-                packet.CONNECT, {'sid': sid}, namespace=namespace))
-            self.manager.connect(sid, namespace)
+            if not self.manager.is_pre_disconnected(sid, namespace):
+                self._send_packet(eio_sid, self.packet_class(
+                    packet.CONNECT, {'sid': sid}, namespace=namespace))
+                self.manager.connect(sid, namespace)
+            else:
+                # the client got disconnected already, so we complete the
+                # disconnect here, now that the connect handler finished
+                self._trigger_event('disconnect', namespace, sid,
+                                    self.reason.TRANSPORT_CLOSE)
+                self.manager.disconnect(sid, namespace, ignore_queue=True)
 
     def _handle_disconnect(self, eio_sid, namespace, reason=None):
         """Handle a client disconnect."""
         namespace = namespace or '/'
         sid = self.manager.sid_from_eio_sid(eio_sid, namespace)
-        if not self.manager.is_connected(sid, namespace):  # pragma: no cover
+        pre_connected = self.manager.is_pre_connected(sid, namespace)
+        if not self.manager.is_connected(sid, namespace) \
+                and not pre_connected:
             return
         self.manager.pre_disconnect(sid, namespace=namespace)
         if eio_sid in self._binary_packet:
             del self._binary_packet[eio_sid]
-        self._trigger_event('disconnect', namespace, sid,
-                            reason or self.reason.CLIENT_DISCONNECT)
-        self.manager.disconnect(sid, namespace, ignore_queue=True)
+        # if the user is only pre-connected (ie. currently running the connect
+        # handler) we postpone the disconnect until that handler returns
+        if not pre_connected:
+            self._trigger_event('disconnect', namespace, sid,
+                                reason or self.reason.CLIENT_DISCONNECT)
+            self.manager.disconnect(sid, namespace, ignore_queue=True)
 
     def _handle_event(self, eio_sid, namespace, id, data):
         """Handle an incoming client event."""

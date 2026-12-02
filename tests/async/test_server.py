@@ -949,6 +949,33 @@ class TestAsyncServer:
         await s.disconnect('1', namespace='/foo')
         assert calls == s.eio.send.await_count
 
+    async def test_disconnect_pre_connected(self, eio):
+        s = async_server.AsyncServer()
+        start_disconnect = asyncio.Event()
+        end_disconnect = asyncio.Event()
+        disconnect_handler = mock.AsyncMock()
+        s.on('disconnect', disconnect_handler)
+
+        @s.event
+        async def connect(sid, environ, auth):
+            start_disconnect.set()
+            # the disconnect will happen here
+            await end_disconnect.wait()
+
+        async def disconnect_task():
+            await start_disconnect.wait()
+            await s._handle_eio_disconnect('123', s.eio.TRANSPORT_CLOSE)
+            end_disconnect.set()
+
+        task = asyncio.create_task(disconnect_task())
+
+        await s._handle_eio_connect('123', 'environ')
+        await s._handle_eio_message('123', '0')
+        await task
+        assert not s.manager.is_connected('1', '/') \
+            and not s.manager.is_pre_connected('1', '/')
+        disconnect_handler.assert_awaited_once_with('1', 'transport close')
+
     async def test_server_disconnect_with_partial_binary_packet(self, eio):
         eio.return_value.send = mock.AsyncMock()
         eio.return_value.disconnect = mock.AsyncMock()
