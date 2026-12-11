@@ -47,7 +47,15 @@ class BaseManager:
                 participants.update(ns[r]._fwdm if r in ns else {})
         else:
             participants = ns[room]._fwdm.copy() if room in ns else {}
-        yield from participants.items()
+        if room is None:
+            # for a blanket broadcast, pre-connected users are omitted
+            for sid, eio_sid in participants.items():
+                if not self.is_pre_connected(sid, namespace):
+                    yield (sid, eio_sid)
+        else:
+            # when emitting to a room, use a more performant emit that does not
+            # filter pre-connected clients
+            yield from participants.items()
 
     def pre_connect(self, eio_sid, namespace):
         """Register a client connection to a namespace.

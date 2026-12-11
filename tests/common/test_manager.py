@@ -201,13 +201,22 @@ class TestBaseManager:
         sid1 = self.bm.connect('123', '/')
         sid2 = self.bm.connect('456', '/')
         sid3 = self.bm.connect('789', '/')
+        sid4 = self.bm.pre_connect('abc', '/')
         self.bm.disconnect(sid3, '/')
         assert sid3 not in self.bm.rooms['/'][None]
+
+        # broadcasts only go to fully connected clients
         participants = list(self.bm.get_participants('/', None))
         assert len(participants) == 2
         assert (sid1, '123') in participants
         assert (sid2, '456') in participants
         assert (sid3, '789') not in participants
+        assert (sid4, 'abc') not in participants
+
+        # emits to rooms do reach pre-connected clients
+        participants = list(self.bm.get_participants('/', sid4))
+        assert len(participants) == 1
+        assert (sid4, 'abc') in participants
 
     def test_leave_invalid_room(self):
         sid = self.bm.connect('123', '/foo')
