@@ -1,5 +1,9 @@
 # python-socketio change log
 
+**Release 5.19.1** - 2026-12-11
+
+- Do not send broadcasts to clients before their connect handler accepted them [#10011](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10011) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/924735886efe472227cc7d15c32e7f6dbeba298d))
+
 **Release 5.19.0** - 2026-12-02
 
 - Handle disconnects while connect handler is running [#10009](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10009) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/9e95e4aa4b6f2f09b7b4bb0c5c1ee8713957a098))
