@@ -53,6 +53,12 @@ class TestPacket:
         assert pkt.packet_type == packet.BINARY_EVENT
         assert pkt.data == b'1234'
 
+    def test_decode_binary_event_packet_when_binary_disabled(self):
+        packet.Packet.allow_binary_packets = False
+        with pytest.raises(ValueError):
+            packet.Packet(encoded_packet='51-{"_placeholder":true,"num":0}')
+        packet.Packet.allow_binary_packets = True
+
     def test_encode_text_ack_packet(self):
         pkt = packet.Packet(
             packet_type=packet.ACK, data=['foo']
@@ -260,6 +266,22 @@ class TestPacket:
     def test_decode_attachment_count_too_long(self):
         with pytest.raises(ValueError):
             packet.Packet(encoded_packet='6' + ('1' * 11) + '-{"a":"123"}')
+
+        original_max_attachment_count = \
+            packet.Packet.max_binary_attachment_count
+        packet.Packet.max_binary_attachment_count = 3
+        with pytest.raises(ValueError):
+            packet.Packet(encoded_packet='611-{"a":"123"}')
+        with pytest.raises(ValueError):
+            packet.Packet(encoded_packet='64-{"a":"123"}')
+        pkt = packet.Packet(encoded_packet='63-{"a":"123"}')
+        pkt.add_attachment(b'1')
+        pkt.add_attachment(b'2')
+        pkt.add_attachment(b'3')
+        with pytest.raises(ValueError):
+            pkt.add_attachment(b'4')
+        packet.Packet.max_binary_attachment_count = \
+            original_max_attachment_count
 
     def test_decode_dash_in_payload(self):
         pkt = packet.Packet(encoded_packet='6{"a":"0123456789-"}')

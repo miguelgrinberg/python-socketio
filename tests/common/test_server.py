@@ -1089,6 +1089,21 @@ class TestServer:
         # restore the default JSON module
         packet.Packet.json = json
 
+    def test_disable_binary_packets(self, eio):
+        server.Server(allow_binary_packets=False)
+        assert not packet.Packet.allow_binary_packets
+
+        # restore the default
+        packet.Packet.allow_binary_packets = True
+
+    def test_max_binary_attachments(self, eio):
+        orig_max_attachments = packet.Packet.max_binary_attachment_count
+        server.Server(max_binary_attachment_count=3)
+        assert packet.Packet.max_binary_attachment_count == 3
+
+        # restore the default
+        packet.Packet.allow_binary_packets = orig_max_attachments
+
     def test_async_handlers(self, eio):
         s = server.Server(async_handlers=True)
         sid = s.manager.connect('123', '/')

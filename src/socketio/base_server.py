@@ -15,6 +15,7 @@ class BaseServer:
 
     def __init__(self, client_manager=None, logger=False, serializer='default',
                  json=None, async_handlers=True, always_connect=False,
+                 allow_binary_packets=None, max_binary_attachment_count=None,
                  namespaces=None, **kwargs):
         engineio_options = kwargs
         engineio_logger = engineio_options.pop('engineio_logger', None)
@@ -30,6 +31,11 @@ class BaseServer:
         if json is not None:
             self.packet_class.json = json
             engineio_options['json'] = json
+        if allow_binary_packets is not None:
+            self.packet_class.allow_binary_packets = allow_binary_packets
+        if max_binary_attachment_count is not None:
+            self.packet_class.max_binary_attachment_count = \
+                max_binary_attachment_count
         engineio_options['async_handlers'] = False
         self.eio = self._engineio_server_class()(**engineio_options)
         self.eio.on('connect', self._handle_eio_connect)

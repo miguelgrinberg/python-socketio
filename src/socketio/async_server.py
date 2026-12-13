@@ -45,8 +45,18 @@ class AsyncServer(base_server.BaseServer):
                            handler returns ``False`` a disconnect is issued.
                            Set to ``True`` if you need to emit events from the
                            connect handler and your client is confused when it
-                           receives events before the connection acceptance.
-                           In any other case use the default of ``False``.
+                           receives events before the connection is accepted,
+                           but note that this removes some protections against
+                           abuse from unauthenticated users. The default of
+                           ``False`` is recommended in all cases.
+    :param allow_binary_packets: When set to ``False``, the server rejects
+                                 binary packets. The default is ``True``. For
+                                 applications that do not use binary packets, a
+                                 ``False`` value eliminates security risks
+                                 associated with the handling of binary data.
+    :param max_binary_attachment_count: Set the maximum number of attachments a
+                                        binary packet can have. The default is
+                                        10.
     :param namespaces: a list of namespaces that are accepted, in addition to
                        any namespaces for which handlers have been defined. The
                        default is `['/']`, which always accepts connections to

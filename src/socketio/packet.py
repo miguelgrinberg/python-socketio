@@ -21,6 +21,8 @@ class Packet:
 
     uses_binary_events = True
     json = _json
+    allow_binary_packets = True
+    max_binary_attachment_count = 10
 
     def __init__(self, packet_type=EVENT, data=None, namespace=None, id=None,
                  binary=None, encoded_packet=None):
@@ -84,9 +86,13 @@ class Packet:
         dash = ep.find('-')
         attachment_count = 0
         if dash > 0 and ep[0:dash].isdigit():
-            if dash > 10:
+            if not self.allow_binary_packets:
+                raise ValueError('binary packets not allowed')
+            if dash > len(str(self.max_binary_attachment_count)):
                 raise ValueError('too many attachments')
             attachment_count = int(ep[0:dash])
+            if attachment_count > self.max_binary_attachment_count:
+                raise ValueError('too many attachments')
             ep = ep[dash + 1:]
         if ep and ep[0:1] == '/':
             sep = ep.find(',')
