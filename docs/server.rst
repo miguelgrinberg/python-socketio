@@ -586,8 +586,13 @@ Note: the contents of the user session are destroyed when the client
 disconnects. In particular, user session contents are not preserved when a
 client reconnects after an unexpected disconnection from the server.
 
+Security Options
+----------------
+
+This section discusses options that affect the securty of your server.
+
 Cross-Origin Controls
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
 For security reasons, this server enforces a same-origin policy by default. In
 practical terms, this means the following:
@@ -605,6 +610,41 @@ to a list to allow multiple origins. A special value of ``'*'`` can be used to
 instruct the server to allow all origins, but this should be done with care, as
 this could make the server vulnerable to Cross-Site Request Forgery (CSRF)
 attacks.
+
+When cross-origin requests are allowed, the ``cors_credentials`` option
+controls whether the server allows the client to send credentials in
+cross-origin requests. In this context "credentials" means cookies,
+authentication headers and client certificates. The default for this setting
+is ``True``, thus allowing credentials to be sent.
+
+Dealing with Abusive Clients
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+There are a number of options that are dedicated to help protect the server
+against denial of service attacks by malicious clients.
+
+The ``max_http_buffer_size`` option controls the maximum size that the server
+accepts in an HTTP request or WebSocket message. The default is set to
+1,000,000 bytes.
+
+The Socket.IO protocol is often abused through binary packets, which can be
+extremely large and exahust the available RAM. As a simple prevention measure,
+thise server only accepts binary packets from clients that passed a successful
+``'connect'`` event. This prevents an attack that was possible in earlier
+versions of the server, where the attacker would connect with invalid
+credentials and immediately send a large binary packet, with the hope that the
+packet is accepted and processed before the authentication check fails and the
+connection is closed.
+
+For an application that does not use binary packets at all, the
+``allows_binary_packets`` option can be set to ``False``, and then binary
+packets are never accepted.
+
+When binary packets are used, one possible attack vector involves packets that
+have a large number of binary attachments, each given as a separate HTTP
+request or WebSocket message. By default the server allows binary packets with
+a maximum of 10 attachments. This maximum can be changed through the
+``max_binary_attachment_count`` server option.
 
 Monitoring and Administration
 -----------------------------
