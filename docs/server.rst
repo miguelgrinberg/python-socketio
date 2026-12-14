@@ -629,7 +629,7 @@ accepts in an HTTP request or WebSocket message. The default is set to
 
 The Socket.IO protocol is often abused through binary packets, which can be
 extremely large and exahust the available RAM. As a simple prevention measure,
-thise server only accepts binary packets from clients that passed a successful
+this server only accepts binary packets from clients that passed a successful
 ``'connect'`` event. This prevents an attack that was possible in earlier
 versions of the server, where the attacker would connect with invalid
 credentials and immediately send a large binary packet, with the hope that the
