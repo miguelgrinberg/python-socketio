@@ -1,5 +1,10 @@
 # python-socketio change log
 
+**Release 5.20.0** - 2026-12-14
+
+- New options in the server to disable binary packets or limit the maximum number of attachments they can have [#10012](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10012) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/17a079eaaaa4c80f32dab62f759cad182c67cee0))
+- Added section on server security to the documentation ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/6ab85c7b813aacfb460db6bf36bc4d8aaa7470ec))
+
 **Release 5.19.1** - 2026-12-11
 
 - Do not send broadcasts to clients before their connect handler accepted them [#10011](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/issues/10011) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-socketio.git/commit/924735886efe472227cc7d15c32e7f6dbeba298d))
